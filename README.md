@@ -1,60 +1,200 @@
 # Smart Attendance System Using Face Recognition
 
-Flask + OpenCV + SQLite + Chart.js. Runs locally on Windows 11.
+An intelligent, Python-based attendance management system that uses real-time face recognition to automate student attendance.
 
-## 1. Setup (Windows 11, Python 3.10 - 3.12)
+Built using **Flask, OpenCV, SQLite and Chart.js**, this project provides face registration, automated attendance tracking, attendance reports and student management through a web-based interface.
 
-```bat
-cd smart_attendance
+## Features
+
+- **Face Recognition:** Automatically identifies registered students using a webcam.
+- **Multiple Face Detection:** Recognises multiple students in a single camera frame.
+- **Single Face Mode:** Supports one-by-one face scanning.
+- **Student Management:** Add and manage student records.
+- **Subject Management:** Create subjects and enrol students.
+- **Face Registration:** Register student faces using multiple samples.
+- **Automated Attendance:** Marks recognised students as present.
+- **Absent Management:** Marks remaining enrolled students absent when the session ends.
+- **Attendance Records:** View and manually edit attendance records.
+- **Audit Log:** Records manual attendance changes.
+- **Reports:** Generate CSV and PDF reports and print attendance sheets.
+- **Dashboard:** View attendance statistics and charts.
+- **Offline Support:** Works offline after the initial model and library downloads.
+
+## Technologies Used
+
+| Technology | Purpose |
+|---|---|
+| Python | Main programming language |
+| Flask | Web application framework |
+| OpenCV | Face detection and recognition |
+| YuNet | Face detection model |
+| SFace | Face recognition model |
+| SQLite | Database management |
+| HTML & CSS | User interface |
+| JavaScript | Frontend functionality |
+| Chart.js | Dashboard charts |
+
+## Installation and Setup
+
+### Requirements
+
+- Windows 11
+- Python 3.10–3.12
+- Webcam
+- Internet connection for initial downloads
+
+### Step 1: Clone the repository
+
+```bash
+git clone https://github.com/ankitbungla20-student/Smart-Attendance-System.git
+```
+
+### Step 2: Open the project folder
+
+```bash
+cd Smart-Attendance-System
+```
+
+### Step 3: Create a virtual environment
+
+```bash
 python -m venv venv
+```
+
+### Step 4: Activate the environment
+
+```bash
 venv\Scripts\activate
+```
+
+### Step 5: Install dependencies
+
+```bash
 pip install -r requirements.txt
+```
+
+### Step 6: Run the application
+
+```bash
 python app.py
 ```
 
-Open **http://127.0.0.1:5000**. Login: **admin / admin123**.
+Open your browser and visit:
 
-**First run needs internet once**: the app downloads two small ONNX face models (YuNet detector, SFace recognizer, about 40 MB total) into `models/` and Chart.js into `static/vendor/`. After that it works fully offline.
-If the download is blocked, manually save these two files into `models/`:
-- https://github.com/opencv/opencv_zoo/raw/main/models/face_detection_yunet/face_detection_yunet_2023mar.onnx
-- https://github.com/opencv/opencv_zoo/raw/main/models/face_recognition_sface/face_recognition_sface_2021dec.onnx
+**http://127.0.0.1:5000**
 
-No dlib/CMake needed. Everything installs with `pip`.
+**Default demo login:** `admin / admin123`
 
-## 2. Change the login
-Sign in, open **Settings > Change password**. (To reset a forgotten password, delete `attendance.db` - this wipes data - or ask for a reset script.)
+**Security:** Change the default password immediately after your first login. Do not use the default credentials for a publicly accessible deployment.
 
-## 3. Demo flow
-1. **Subjects** > Add subject (e.g. CS301 Java Programming).
-2. **Students** > Add student, tick the subject(s), keep "Register face" ticked.
-3. **Face Registration** > Start camera > capture 5-10 samples (or *Auto-capture 5*), turning your head slightly.
-4. **Subjects** > *Enrol students* to bulk-enrol anyone else.
-5. **Take Attendance** > choose subject + date + mode > Start. Faces get boxes: green = present, red = UNKNOWN STUDENT, orange = not enrolled / move closer.
-6. **End attendance** > remaining enrolled students become ABSENT in one database transaction; the final sheet appears.
-7. **Attendance Records** to edit (every change is audit-logged), **Reports** for CSV / PDF / print.
+## How to Use
 
-## 4. How it works
-- **Detection**: OpenCV YuNet. **Embeddings**: OpenCV SFace (128-d), stored as float32 BLOBs in `face_embeddings`; no photos are saved.
-- **Matching**: cosine similarity against all stored samples; accepted if >= threshold (Settings, default 0.363). A face must match in N consecutive frames (default 3) before marking.
-- **Mode A (multiple)** recognises every face in the frame. **Mode B (one by one)** only considers the largest/nearest face. Switchable live.
-- Present students are written to the DB as they are recognised, but **nobody is marked absent until End attendance**. *Cancel* deletes the unfinished session and marks no one absent. A restart discards unfinished sessions the same way.
-- Duplicate session for the same subject + date asks for confirmation before creating another.
-- Attendance % = present / conducted x 100, where "conducted" = completed sessions in which the student had a record (enrolled at the time).
-- Duplicate face registration under a different student is blocked.
+1. **Login:** Sign in to the application.
+2. **Add Subject:** Create a subject, for example, CS301 – Java Programming.
+3. **Add Students:** Enter student details and assign subjects.
+4. **Register Faces:** Capture 5–10 face samples for each student.
+5. **Enrol Students:** Enrol students into the selected subject.
+6. **Take Attendance:** Select a subject, date and recognition mode, then start the camera.
+7. **End Attendance:** Complete the session to mark remaining enrolled students absent.
+8. **View Reports:** Check attendance records and export CSV or PDF reports.
 
-## 5. Honest limitations
-- **Liveness is basic**: a texture/sharpness filter plus multi-frame confirmation. It can reject some phone/print spoofs but is **not** reliable spoof protection (a high-quality video replay may pass). Do not claim otherwise in your viva.
-- Accuracy depends on lighting and sample quality. If real students aren't recognised, lower the threshold slightly (0.30-0.34); if wrong people match, raise it (0.40+).
-- If the liveness check rejects real faces on your camera, lower "Liveness sharpness threshold" or untick it in Settings.
-- Built for a single teacher laptop session (server-side webcam), not multi-user deployment.
+## How Face Recognition Works
 
-## 6. Troubleshooting
-| Problem | Fix |
+The application uses OpenCV's YuNet and SFace models.
+
+**1. Face Detection**
+
+YuNet detects faces in the webcam frame.
+
+**2. Face Recognition**
+
+SFace generates 128-dimensional face embeddings.
+
+**3. Face Matching**
+
+The system compares embeddings using cosine similarity. The default matching threshold is 0.363.
+
+**4. Consecutive Frame Verification**
+
+A face must match across multiple consecutive frames before attendance is marked.
+
+**5. Attendance Storage**
+
+Recognised students are marked present in the SQLite database. Remaining enrolled students are marked absent only after the attendance session is completed.
+
+### Recognition Modes
+
+- **Mode A – Multiple Faces:** Recognises all detected faces in the frame.
+- **Mode B – One by One:** Processes only the largest/nearest detected face.
+
+## Project Structure
+
+```text
+Smart-Attendance-System/
+│
+├── app.py
+├── face_engine.py
+├── requirements.txt
+├── README.md
+│
+├── templates/
+│   ├── app.html
+│   └── login.html
+│
+├── static/
+│   ├── app.js
+│   ├── style.css
+│   └── vendor/
+│
+├── models/          # Downloaded face models
+└── attendance.db    # Created locally on first run
+```
+
+## Important Notes and Limitations
+
+- The system uses basic liveness checks, including texture/sharpness filtering and multi-frame confirmation. It does not provide reliable protection against all spoofing attacks.
+- Recognition accuracy depends on lighting, camera quality and face registration samples.
+- High-quality video replay attacks may bypass basic liveness checks.
+- The application is designed for a single teacher laptop session using a server-side webcam.
+- Student face embeddings are stored as float32 BLOBs; original registration photos are not saved.
+- Attendance is not marked absent until the session is completed. Cancelling an unfinished session does not mark students absent.
+
+## Troubleshooting
+
+| Problem | Possible Solution |
 |---|---|
-| "Webcam not available" | Close Zoom/Teams/Camera app; Windows Settings > Privacy > Camera > allow desktop apps; try camera index 1 in Settings |
-| "Face models are missing" | Run once with internet, or place the two .onnx files in `models/` |
-| Charts empty / not loading | Needs Chart.js in `static/vendor/` (auto-downloaded) |
-| Port in use | Change `port=5000` at the bottom of `app.py` |
+| Webcam not available | Close other camera applications and check Windows camera permissions. |
+| Face models missing | Run the application with internet access once or place the required ONNX files in `models/`. |
+| Charts not loading | Ensure Chart.js is available in `static/vendor/`. |
+| Port already in use | Change the application port in `app.py`. |
+| Face not recognised | Improve lighting and register better face samples. |
 
-## 7. Files
-`app.py` (routes, DB, reports) | `face_engine.py` (camera + recognition) | `templates/` | `static/app.js`, `static/style.css` | `attendance.db` (created on first run)
+## Face Recognition Models
+
+The application uses these OpenCV Zoo models:
+
+- [YuNet – Face Detection](https://github.com/opencv/opencv_zoo/tree/main/models/face_detection_yunet)
+- [SFace – Face Recognition](https://github.com/opencv/opencv_zoo/tree/main/models/face_recognition_sface)
+
+The models are downloaded during the initial setup and stored locally.
+
+## Future Improvements
+
+- Mobile-based attendance scanning.
+- Cloud database integration.
+- Improved anti-spoofing and liveness detection.
+- Multi-teacher access and role-based permissions.
+- Advanced attendance analytics.
+
+## Author
+
+**Ankit Singh Bungla**
+
+B.Tech – Computer Science and Engineering (AIML)
+
+GitHub: [@ankitbungla20-student](https://github.com/ankitbungla20-student)
+
+---
+
+⭐ If you find this project useful, consider giving the repository a star!
+
