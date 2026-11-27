@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Smart Attendance System</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+<script src="{{ url_for('static', filename='vendor/chart.umd.min.js') }}"></script>
+<script>window.Chart||document.write('<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"><\/script>')</script>
+</head>
+<body>
+<div id="loader"></div>
+<aside id="side">
+  <div class="brand"><div class="brand-mark">SA</div><div><b>Smart Attendance</b><small>{{ institution }}</small></div></div>
+  <nav class="nav">
+    <a href="#dashboard" data-v="dashboard">Dashboard</a>
+    <a href="#students" data-v="students">Students</a>
+    <a href="#subjects" data-v="subjects">Subjects</a>
+    <a href="#face" data-v="face">Face Registration</a>
+    <a href="#attend" data-v="attend">Take Attendance</a>
+    <a href="#records" data-v="records">Attendance Records</a>
+    <a href="#reports" data-v="reports">Reports</a>
+    <a href="#settings" data-v="settings">Settings</a>
+    <a href="/logout" class="logout">Logout</a>
+  </nav>
+</aside>
+<div id="main">
+  <header><button id="menu" aria-label="Menu">&#9776;</button><h2 id="title"></h2><span class="muted">Signed in as <b>{{ username }}</b></span></header>
+  <section id="view"></section>
+</div>
+<div id="toasts"></div>
+<div id="overlay" class="hidden"><div id="modal"></div></div>
+<script src="{{ url_for('static', filename='app.js') }}"></script>
+</body></html>

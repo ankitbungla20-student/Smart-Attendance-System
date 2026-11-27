@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sign in - Smart Attendance</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}"></head>
+<body class="login-body">
+<main class="login-card">
+  <div class="brand-mark">SA</div>
+  <h1>Smart Attendance</h1>
+  <p class="muted">{{ institution }} &middot; Teacher and admin sign in</p>
+  {% if msg %}<div class="alert err">{{ msg }}</div>{% endif %}
+  <form method="post" autocomplete="on">
+    <label>Username<input name="username" required autofocus autocomplete="username"></label>
+    <label>Password<input name="password" type="password" required autocomplete="current-password"></label>
+    <button class="btn primary block">Sign in</button>
+  </form>
+  <p class="muted small">Demo login: admin / admin123. Change it in Settings after signing in.</p>
+</main>
+</body></html>
